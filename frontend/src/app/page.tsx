@@ -62,7 +62,6 @@ export default function HomePage() {
           </header>
 
           <section className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-16">
-            <p className="eyebrow mb-6 animate-rise">Pilot&apos;s logbook</p>
             <h1 className="max-w-3xl font-display text-5xl font-light leading-[1.02] tracking-tight text-paper animate-rise [animation-delay:80ms] sm:text-7xl">
               Every flight, <em className="font-normal text-fern">in one place.</em>
             </h1>
@@ -100,10 +99,6 @@ export default function HomePage() {
               />
             </section>
           ))}
-          <p className="border-t border-line/70 pt-10 text-sm text-ash">
-            Also: import from ForeFlight, LogTen Pro, MyFlightbook or a spreadsheet, CSV export, METAR and SimBrief lookups, a photo from every leg,
-            rankings and public pilot pages.
-          </p>
         </div>
       </main>
     );
