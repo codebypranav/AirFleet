@@ -71,6 +71,14 @@ def blocked_with(user, field):
     )
 
 
+# The parts the pre-flight walkaround diagram offers; keys match frontend/src/components/Walkaround.tsx.
+WALKAROUND_PARTS = (
+    'propeller', 'cowling', 'left_wing', 'right_wing', 'left_aileron', 'right_aileron', 'left_flap', 'right_flap',
+    'fuselage', 'horizontal_stabilizer', 'vertical_stabilizer', 'nose_gear', 'left_main_gear', 'right_main_gear',
+    'pitot_static', 'fuel',
+)
+
+
 class Flight(models.Model):
     objects = FlightQuerySet.as_manager()
 
@@ -127,6 +135,8 @@ class Flight(models.Model):
     in_flight = models.BooleanField(default=False)
     hidden_from_followers = models.BooleanField(default=False)
     hide_notes = models.BooleanField(default=True)
+    # Walkaround findings noted when the flight was started: {part: note}, parts from WALKAROUND_PARTS.
+    walkaround = models.JSONField(default=dict, blank=True)
 
     MILESTONE_CHOICES = [
         ('first_solo', 'First solo'),

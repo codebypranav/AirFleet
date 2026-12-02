@@ -29,6 +29,7 @@ test('a follower sees a public pilot fly and log, and a private pilot approves a
     await amy.getByLabel('To', { exact: true }).fill('KPAO');
     await amy.getByLabel('Aircraft registration').fill('N172SP');
     await amy.getByLabel('Estimated time en route').fill('0:30');
+    await amy.getByRole('button', { name: 'Next: walkaround' }).click();
     await amy.getByRole('button', { name: 'Start flight' }).click();
     await expect(amy.getByText('You are flying KSQL → KPAO')).toBeVisible();
 

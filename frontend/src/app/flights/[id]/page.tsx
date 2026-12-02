@@ -9,6 +9,7 @@ import RouteMap from '@/components/RouteMap';
 import { CommentList } from '@/components/Social';
 import { EditIcon, ShareIcon, TrashIcon } from '@/components/Icons';
 import { ErrorState, PageHeader, PageShell, Section, Spinner, StatGrid } from '@/components/PageShell';
+import { WALKAROUND_PARTS, type WalkaroundPart } from '@/components/Walkaround';
 import { InsightList } from '@/components/Insights';
 import { DISCLAIMER, SignatureBadge, SignatureDetails } from '@/components/Signature';
 import type { Flight } from '@/types/flight';
@@ -242,6 +243,16 @@ export default function FlightDetail({ params }: { params: Promise<{ id: string 
             {flight.notes && (
                 <Section title="Notes">
                     <p className="whitespace-pre-line text-bone">{flight.notes}</p>
+                </Section>
+            )}
+
+            {Object.keys(flight.walkaround).length > 0 && (
+                <Section title="Walkaround findings">
+                    <ul className="space-y-1 text-bone">
+                        {(Object.keys(WALKAROUND_PARTS) as WalkaroundPart[]).filter((part) => flight.walkaround[part]).map((part) => (
+                            <li key={part} className="whitespace-pre-line">{`${WALKAROUND_PARTS[part]}: ${flight.walkaround[part]}`}</li>
+                        ))}
+                    </ul>
                 </Section>
             )}
 

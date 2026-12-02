@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import AirportInput from '@/components/AirportInput';
 import { ROLES, useAction } from '@/components/Crew';
 import { PageShell, PageHeader } from '@/components/PageShell';
+import { type Findings, Walkaround } from '@/components/Walkaround';
 import type { CrewRole } from '@/types/flight';
 import { startFlight } from '@/utils/api';
 import { durationToSeconds, parseDurationInput } from '@/utils/format';
@@ -21,6 +22,8 @@ export default function StartFlightPage() {
     const [role, setRole] = useState<CrewRole>('PIC');
     const [crew, setCrew] = useState<Crewmate[]>([]);
     const [hidden, setHidden] = useState(false);
+    const [step, setStep] = useState<'details' | 'walkaround'>('details');
+    const [findings, setFindings] = useState<Findings>({});
 
     const setCrewmate = (index: number, change: Partial<Crewmate>) =>
         setCrew((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
@@ -30,6 +33,7 @@ export default function StartFlightPage() {
         const minutes = durationToSeconds(parseDurationInput(ete)) / 60;
         run(async () => {
             if (!minutes) throw new Error('Enter the estimated time en route as hh:mm, e.g. 1:30.');
+            if (step === 'details') return setStep('walkaround');
             await startFlight({
                 role,
                 departure_airport: departure,
@@ -38,6 +42,7 @@ export default function StartFlightPage() {
                 ete_minutes: minutes,
                 crew: crew.filter((row) => row.username.trim()).map((row) => ({ ...row, username: row.username.trim() })),
                 hidden_from_followers: hidden,
+                walkaround: findings,
             });
             router.push('/flights');
         });
@@ -51,6 +56,7 @@ export default function StartFlightPage() {
                 description="The timer starts now. Your crew and followers see the flight while it's in the air, and you finish the details after you land."
             />
             <form onSubmit={submit} className="card grid max-w-2xl grid-cols-1 gap-4 p-6 sm:grid-cols-2">
+                {step === 'details' ? <>
                 <AirportInput id="live-departure" label="From" value={departure} onChange={setDeparture} />
                 <AirportInput id="live-arrival" label="To" value={arrival} onChange={setArrival} />
                 <div>
@@ -84,8 +90,17 @@ export default function StartFlightPage() {
                     <input type="checkbox" id="live-hidden" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--color-moss)]" />
                     <span>Only my crew can see this flight<span className="block text-xs text-ash">Your followers won&apos;t see it in the air or in their feed.</span></span>
                 </label>
+                <button type="submit" className="btn btn-primary sm:col-span-2">Next: walkaround</button>
+                </> : <>
+                <div className="sm:col-span-2">
+                    <h2 className="text-lg text-bone">Walkaround</h2>
+                    <p className="text-sm text-ash">Pick each part you found something on and note it. Leave the rest blank.</p>
+                </div>
+                <div className="sm:col-span-2"><Walkaround findings={findings} onChange={setFindings} /></div>
+                <button type="button" onClick={() => setStep('details')} className="btn btn-ghost">Back</button>
+                <button type="submit" disabled={busy} className="btn btn-primary">{busy ? 'Starting…' : 'Start flight'}</button>
+                </>}
                 {error && <p className="alert-error sm:col-span-2" role="alert">{error}</p>}
-                <button type="submit" disabled={busy} className="btn btn-primary sm:col-span-2">{busy ? 'Starting…' : 'Start flight'}</button>
             </form>
         </PageShell>
     );
