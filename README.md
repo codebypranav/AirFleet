@@ -74,7 +74,8 @@ give endorsements.
   logbook, with the block time credited to their role. Notes, photos, landings, approaches,
   simulated instrument and dual received time are not copied, and copies don't sync after accept.
 - **Live flights:** start a flight from the Flights page with the route, registration, estimated
-  time en route, your role and any crew to invite. A timer runs from take-off, and you, your crew
+  time en route, your role and any crew to invite, then a walkaround step: tap a part of the
+  aircraft and note any finding (optional, visible only to you on the flight page). A timer runs from take-off, and you, your crew
   and your followers see the flight in a banner on every page (refreshed every 30 seconds) until you
   land. Tick *Only my crew can see this flight* to keep it from followers. Landing
   ends the leg and leaves a draft to finish and log. If you haven't landed 30 minutes past your ETA

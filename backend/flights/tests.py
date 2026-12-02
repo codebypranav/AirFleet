@@ -1964,6 +1964,24 @@ class LiveFlightTests(ApiTestCase):
         [invite] = self.client.get('/api/crew/invites/').data
         self.assertEqual(self.client.post(f"/api/crew/{invite['id']}/accept/").status_code, 201)
 
+    def test_walkaround_findings_are_saved_with_the_start_and_read_only(self):
+        res = self.start(walkaround={'left_main_gear': ' Tire worn to the cords ', 'pitot_static': '  '})
+        self.assertEqual(res.status_code, 201, res.data)
+        flight_url = f"/api/flights/{res.data['id']}/"
+        self.assertEqual(self.client.get(flight_url).data['walkaround'], {'left_main_gear': 'Tire worn to the cords'})
+
+        self.client.patch(flight_url, {'walkaround': {'fuselage': 'Dent'}}, format='json')
+        self.assertEqual(self.client.get(flight_url).data['walkaround'], {'left_main_gear': 'Tire worn to the cords'})
+
+        self.authenticate('maria')
+        self.assertEqual(self.client.get(flight_url).status_code, 404)
+
+    def test_walkaround_rejects_unknown_parts_and_long_notes(self):
+        Flight.objects.all().delete()
+        self.assertEqual(self.start(walkaround={'warp_drive': 'Leaking'}).status_code, 400)
+        self.assertEqual(self.start(walkaround={'fuselage': 'x' * 1001}).status_code, 400)
+        self.assertFalse(Flight.objects.exists())
+
     def test_discarding_ends_it_for_the_crew(self):
         flight_id = self.start().data['id']
         self.assertEqual(self.client.delete(f'/api/flights/{flight_id}/').status_code, 204)

@@ -5,7 +5,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from . import airports, insights, realism
-from .models import Aircraft, Comment, CrewSeat, Flight, Follow, Notification
+from .models import WALKAROUND_PARTS, Aircraft, Comment, CrewSeat, Flight, Follow, Notification
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 ALLOWED_PHOTO_FORMATS = {'JPEG', 'PNG', 'WEBP', 'GIF', 'HEIF', 'MPO'}
@@ -98,7 +98,7 @@ class FlightSerializer(serializers.ModelSerializer):
     class Meta:
         model = Flight
         fields = '__all__'
-        read_only_fields = ('user', 'aircraft', 'in_flight', 'created_at', 'updated_at')
+        read_only_fields = ('user', 'aircraft', 'in_flight', 'walkaround', 'created_at', 'updated_at')
 
     def get_departure_info(self, obj):
         return airport_info(obj.departure_airport)
@@ -356,6 +356,13 @@ class StartFlightSerializer(serializers.Serializer):
     ete_minutes = serializers.IntegerField(min_value=1, max_value=realism.MAX_FLIGHT_HOURS * 60)
     crew = AddCrewSerializer(many=True, required=False, max_length=8)
     hidden_from_followers = serializers.BooleanField(default=False)
+    walkaround = serializers.DictField(child=serializers.CharField(max_length=1000, allow_blank=True), required=False, default=dict)
+
+    def validate_walkaround(self, value):
+        unknown = set(value) - set(WALKAROUND_PARTS)
+        if unknown:
+            raise serializers.ValidationError(f"Unknown walkaround part: {', '.join(sorted(unknown))}.")
+        return {part: note for part, note in value.items() if note}
 
 
 class LandSerializer(serializers.Serializer):

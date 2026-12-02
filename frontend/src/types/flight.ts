@@ -43,6 +43,8 @@ export interface Flight {
     in_flight: boolean;
     hidden_from_followers: boolean;
     hide_notes: boolean;
+    /** Findings from the walkaround before a live start, read-only. */
+    walkaround: Record<string, string>;
     milestone: string;
     weather_conditions: string;
     signature: Signature | null;
@@ -293,6 +295,7 @@ export interface StartFlight {
     ete_minutes: number;
     crew: { username: string; role: CrewRole }[];
     hidden_from_followers: boolean;
+    walkaround: Record<string, string>;
 }
 
 export interface PublicPilot {

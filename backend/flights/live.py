@@ -28,7 +28,7 @@ def visible_to(user):
 
 
 @transaction.atomic
-def start(request, *, role, ete_minutes, crew_members=(), **route):
+def start(request, *, role, ete_minutes, crew_members=(), walkaround=None, **route):
     settle()
     now = timezone.now()
     serializer = FlightSerializer(
@@ -38,7 +38,7 @@ def start(request, *, role, ete_minutes, crew_members=(), **route):
     serializer.is_valid(raise_exception=True)
     try:
         with transaction.atomic():
-            flight = serializer.save(user=request.user, in_flight=True)
+            flight = serializer.save(user=request.user, in_flight=True, walkaround=walkaround or {})
     except IntegrityError:
         raise ValidationError("You already have a flight in progress. Land it first.")
     crew.set_role(flight, role)
